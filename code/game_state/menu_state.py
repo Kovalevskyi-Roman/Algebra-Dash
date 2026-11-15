@@ -15,7 +15,10 @@ class MenuState(GameState):
         "g(x)=f(x)",
         "3x>10",
         "(fg)'=f'g+fg'",
-        "(f+g)'=f'+g'"
+        "(f+g)'=f'+g'",
+        "y=log(x)",
+        "log(x*y)=log(x)+log(y)"
+        "log(x/y)=log(x)-log(y)"
     )
 
     def __init__(self, game_state_manager, *args, **kwargs) -> None:

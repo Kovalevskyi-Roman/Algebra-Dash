@@ -35,12 +35,14 @@ class Level:
         self.name: str = ""
         self.music_name: str = ""
         self.music_start_pos: float = 0
+        self.__MUSIC_START_POS: float = 0
         self.max_progress: float = 0
         self.death_count: int = 0
         self.bg_color: str = ""
         self.ground_color: str = ""
         self.__original_bg_color: str = ""
         self.__original_ground_color: str = ""
+        self.MusicManager = MusicManager  # TODO: this used in portal.py file
 
         self.tiles: list[Tile] = list()
         self.__static_tiles: tuple[Tile, ...] = tuple()
@@ -119,28 +121,27 @@ class Level:
 
     def set_player(self, player: Player) -> None:
         self.__player = player
-        self.__player.rect.topleft = self.__start_pos
         self.collider.player = self.__player
         self.ground_tile.rect.y = Tile.SIZE
         self.ceil_tile.rect.y = -Tile.SIZE * 64
 
-        # updates all triggers before start pos
+        speed_busters = filter(lambda tile: hasattr(tile, "speed"), self.tiles)
+        speed_busters = list(sorted(speed_busters, key=lambda tile: tile.rect.x))
+
+        # set's player start position and updates all triggers before it
+        self.__player.rect.topleft = self.__start_pos
         player_right = 0
         while player_right < self.__player.rect.right:
-            player_right = MusicManager.step_music_line(player_right, self.tiles)
+            player_right = MusicManager.step_music_line(player_right, speed_busters)
             self.update_triggers(player_right)
 
-    def load(self, path: str, player: Player) -> None:
-        self.tiles.clear()
-        self.triggers.clear()
-        self.__working_triggers.clear()
-        self.path = path
+    def __load_level_data_file(self) -> None:
         try:
             with open(self.path + "/level_data.json", "r") as level_data_file:
                 content: dict[str, ...] = json.load(level_data_file)
                 self.name = content.get("name")
                 self.music_name = content.get("music_name", "")
-                self.music_start_pos = content.get("music_start_pos", 0)
+                self.__MUSIC_START_POS = content.get("music_start_pos", 0)
                 self.max_progress = content.get("max_progress", 0)
                 self.death_count = content.get("death_count", 0)
                 self.__original_bg_color = content.get("bg_color", "#0000ff")
@@ -150,6 +151,15 @@ class Level:
 
         except FileNotFoundError:
             print(f"Could not find file '{self.path}/level_data.json'.")
+
+    def load(self, path: str, player: Player) -> None:
+        self.path = path
+
+        self.tiles.clear()
+        self.triggers.clear()
+        self.__working_triggers.clear()
+
+        self.__load_level_data_file()
 
         self.__static_tiles = tuple(self.get_tiles(self.path))
         self.tiles = [TileManager.clone_tile(tile) for tile in self.__static_tiles]
@@ -161,14 +171,15 @@ class Level:
 
         self.triggers = self.get_triggers(self.path)
 
-        self.__start_pos = self.find_start_pos(self.triggers)
+        self.__start_pos = self.get_start_pos(self.triggers)
         self.__finish_x_pos = self.get_finish_pos(self.tiles).x
 
         self.__player = player
         self.collider = Collider(self.__player, self)
 
-        self.music_start_pos += MusicManager.get_time_from_position(self.__start_pos.x, self.tiles)
+        self.music_start_pos = MusicManager.get_time_from_x_pos(self.__start_pos.x, self.tiles) + self.__MUSIC_START_POS
         MusicManager.load(self.music_name)
+        print(f"Music Start: {self.music_start_pos}")
 
     @classmethod
     def get_finish_pos(cls, tiles: list[Tile]) -> pygame.Vector2:
@@ -179,10 +190,10 @@ class Level:
         return pygame.Vector2(max(tiles, key=lambda tile: tile.rect.x).rect.topleft) + (Tile.SIZE * extra_tiles, 0)
 
     @classmethod
-    def find_start_pos(cls, triggers: list[Trigger]) -> pygame.Vector2:
+    def get_start_pos(cls, triggers: list[Trigger]) -> pygame.Vector2:
         start_pos_triggers = list(filter(lambda trigger: isinstance(trigger, StartPosTrigger), triggers))
         if not start_pos_triggers:
-            return pygame.Vector2(-Tile.SIZE, 0)
+            return pygame.Vector2(0, 0)
 
         return max(start_pos_triggers, key=lambda trigger: trigger.position.x).position
 
@@ -367,6 +378,7 @@ class Level:
     def reset(self) -> None:
         self.bg_color = self.__original_bg_color
         self.ground_color = self.__original_ground_color
+        # self.music_start_pos = self.__MUSIC_START_POS
 
         self.tiles = [TileManager.clone_tile(tile) for tile in self.__static_tiles]
         self.tiles.append(self.ground_tile)

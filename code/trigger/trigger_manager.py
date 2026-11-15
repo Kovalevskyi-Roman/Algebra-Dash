@@ -54,16 +54,17 @@ class TriggerManager:
     @classmethod
     def draw(cls, surface: pygame.Surface, trigger: Trigger, camera_offset: pygame.Vector2,
              selected: bool = False, hide_line: bool = False) -> None:
-        if trigger.position.x < camera_offset.x or trigger.position.x > surface.get_width() + camera_offset.x or \
-                trigger.position.y < camera_offset.y or trigger.position.y > surface.get_height() + camera_offset.y:
+        trigger_texture_pos = trigger.position + trigger.texture_offset
+        if trigger_texture_pos.x < camera_offset.x or trigger_texture_pos.x > surface.get_width() + camera_offset.x or \
+                trigger_texture_pos.y < camera_offset.y or trigger_texture_pos.y > surface.get_height() + camera_offset.y:
             return
 
         texture: pygame.Surface = cls.textures.get(cls.get_id_from_type(trigger))
         if not hide_line:
             pygame.draw.line(surface, "#ffffff",
-                             [trigger.position.x - camera_offset.x, 0],
-                             [trigger.position.x - camera_offset.x, surface.get_height()]
+                             [trigger_texture_pos.x - camera_offset.x, 0],
+                             [trigger_texture_pos.x - camera_offset.x, surface.get_height()]
                              )
-        surface.blit(texture, trigger.position - camera_offset - pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5)
+        surface.blit(texture, trigger_texture_pos - camera_offset - pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5)
         if selected:
-            surface.blit(cls.__selection_surface, trigger.position - camera_offset - pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5)
+            surface.blit(cls.__selection_surface, trigger_texture_pos - camera_offset - pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5)

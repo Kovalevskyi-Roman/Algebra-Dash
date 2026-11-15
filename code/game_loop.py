@@ -13,10 +13,10 @@ class GameLoop:
     def __update(self) -> None:
         self.__window.tick()
         self.__game_state_manager.update()
+        MusicManager.update()
 
     def __draw(self) -> None:
         self.__window.fill("#16191D")
-        MusicManager.update()
         self.__game_state_manager.draw(self.__window.surface)
         self.__window.update()
 

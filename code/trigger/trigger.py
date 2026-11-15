@@ -11,6 +11,7 @@ class Trigger:
         self.work_time: float = 0
         self.data: dict[str, ...] | None = None
         self.iterations: int = 0
+        self.texture_offset: pygame.Vector2 = pygame.Vector2(0, 0)
 
         self.from_json(json_trigger)
 

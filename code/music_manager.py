@@ -10,8 +10,10 @@ class MusicManager:
     loaded_music: str = ""
     playing: bool = False
     paused: bool = False
-    position: float = 0  # in seconds
+    position: float = 0.0  # in seconds
     music_line_speed: float = 0.0  # pixels per frame
+
+    # TODO: Fix music pos offsetting with start pos
 
     @classmethod
     def init(cls) -> None:
@@ -32,23 +34,26 @@ class MusicManager:
     def update(cls) -> None:
         if not pygame.mixer.music.get_busy() and not cls.paused and cls.playing:
             cls.stop()
+            cls.music_line_speed = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
 
-        elif cls.playing and not cls.paused:
+        if cls.playing and not cls.paused and pygame.mixer.music.get_busy():
             cls.position += Window.DELTA
-            cls.position = round(cls.position, 3)
+            cls.position = round(cls.position, 5)
 
     @classmethod
     def load(cls, music_name: str) -> None:
         if music_name not in cls.music:
             raise ValueError(f"Music '{music_name}' not found")
 
-        cls.unload()
+        if cls.loaded_music:
+            cls.unload()
 
         pygame.mixer.music.load(f"../resources/music/{music_name}")
         cls.loaded_music = music_name
         cls.playing = False
         cls.paused = False
         cls.position = 0
+        cls.music_line_speed = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
 
     @classmethod
     def unload(cls) -> None:
@@ -64,10 +69,15 @@ class MusicManager:
         if music_name:
             cls.load(music_name)
 
-        pygame.mixer.music.play(loops, start, fade_ms)
         cls.playing = True
         cls.paused = False
         cls.position = start
+        pygame.mixer.music.play(loops, cls.position, fade_ms)
+
+    @classmethod
+    def set_position(cls, position: float) -> None:
+        cls.position = position
+        pygame.mixer.music.set_pos(cls.position)
 
     @classmethod
     def stop(cls) -> None:
@@ -81,7 +91,6 @@ class MusicManager:
         pygame.mixer.music.fadeout(time_ms)
         cls.playing = False
         cls.paused = False
-        cls.position = 0
 
     @classmethod
     def pause(cls) -> None:
@@ -94,11 +103,13 @@ class MusicManager:
         cls.paused = False
 
     @classmethod
-    def rewind_by(cls, time: float) -> None:
+    def rewind(cls, time: float) -> None:
         cls.position -= time
-        cls.position = round(cls.position, 3)
-        if cls.position < 0:
+        cls.position = round(cls.position, 5)
+        if cls.position < 0 or time <= 0:
             cls.position = 0
+            pygame.mixer.music.rewind()
+            return
 
         was_paused: bool = cls.paused
         cls.play(start=cls.position)
@@ -107,33 +118,49 @@ class MusicManager:
 
     @classmethod
     def step_music_line(cls, position: float, tiles: list) -> float:
-        position += cls.music_line_speed
         for tile in tiles:
-            if not hasattr(tile, "speed"):
-                continue
-
-            if position >= tile.rect.x:
+            if position >= tile.rect.x and hasattr(tile, "speed"):
                 cls.music_line_speed = tile.speed
 
-        return position
+        return position + cls.music_line_speed
 
     @classmethod
     def get_position_from_time(cls, time: float, tiles: list) -> float:
         music_line_pos: float = 0
 
-        while round(time, 3) > 0:
+        while round(time, 5) > 0:
             time -= Window.DELTA
             music_line_pos = cls.step_music_line(music_line_pos, tiles)
 
         return music_line_pos
 
     @classmethod
-    def get_time_from_position(cls, position: float, tiles: list) -> float:
-        time: float = 0
-        current_position: float = 0
-        while current_position < position:
-            time += Window.DELTA
-            time = round(time, 3)
-            current_position = cls.step_music_line(current_position, tiles)
+    def get_time_from_x_pos(cls, x_pos: float, tiles: list) -> float:
+        time: float = 0.0
+        speed_busters = filter(lambda tile: hasattr(tile, "speed"), tiles)
+        speed_busters = filter(lambda tile: tile.rect.x > x_pos, speed_busters)
+        speed_busters = tuple(sorted(speed_busters, key=lambda tile: tile.rect.x))
 
-        return time
+        for i in range(len(speed_busters) - 1):
+            speed_buster = speed_busters[i]
+            next_speed_buster = speed_busters[i + 1]
+
+            if not i:
+                time += speed_buster.rect.x / cls.music_line_speed / Window.FPS
+                cls.music_line_speed = speed_buster.speed
+
+            time += (next_speed_buster.rect.x - speed_buster.rect.x) / cls.music_line_speed / Window.FPS
+            cls.music_line_speed = speed_buster.speed
+
+            if i + 2 == len(speed_busters):
+                time += (x_pos - next_speed_buster.rect.x) / cls.music_line_speed / Window.FPS
+
+        if len(speed_busters) == 1:
+            time += speed_busters[0].rect.x / cls.music_line_speed / Window.FPS
+            cls.music_line_speed = speed_busters[0].speed
+            time += (x_pos - speed_busters[0].rect.x) / cls.music_line_speed / Window.FPS
+
+        elif not speed_busters:
+            time = x_pos / (cls.music_line_speed * Window.FPS)
+
+        return round(time, 5)

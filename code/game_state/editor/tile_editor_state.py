@@ -22,6 +22,8 @@ class CursorMode(enum.Enum):
 
 
 class TileEditorState(GameState):
+    HALF_TILE: pygame.Vector2 = pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5
+
     def __init__(self, game_state_manager, *args, **kwargs) -> None:
         super().__init__(game_state_manager, *args, **kwargs)
 
@@ -283,7 +285,7 @@ class TileEditorState(GameState):
             MusicManager.stop()
 
         elif self.__rewind_music_btn.is_just_pressed() and MusicManager.playing:
-            MusicManager.rewind_by(1)
+            MusicManager.rewind(1)
             self.__music_pos = MusicManager.get_position_from_time(MusicManager.position, self.__tiles)
 
         elif self.__obj_property_btn.is_just_pressed():
@@ -354,7 +356,7 @@ class TileEditorState(GameState):
         # is any trigger pressed
         pressed_trigger: Trigger | None = None
         for trigger in self.__triggers:
-            if pygame.Rect(trigger.position - pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5,
+            if pygame.Rect(trigger.position + trigger.texture_offset - self.HALF_TILE,
                            (Tile.SIZE, Tile.SIZE)).collidepoint(mouse_pos + self.__camera_scroll):
                 pressed_trigger = trigger
                 break
@@ -405,7 +407,7 @@ class TileEditorState(GameState):
             # check if trigger in selection rectangle
             for trigger in self.__triggers:
                 if self.__selection_rect.colliderect(
-                        pygame.Rect(trigger.position - pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5, (Tile.SIZE, Tile.SIZE))
+                        pygame.Rect(trigger.position + trigger.texture_offset - self.HALF_TILE, (Tile.SIZE, Tile.SIZE))
                 ):
                     self.__selected_triggers.add(trigger)
 
@@ -480,6 +482,7 @@ class TileEditorState(GameState):
                     width=3
                 )
 
+        # triggers
         for trigger in self.__triggers:
             TriggerManager.draw(surface, trigger, self.__camera_scroll,
                                 trigger in self.__selected_triggers, isinstance(trigger, StartPosTrigger))

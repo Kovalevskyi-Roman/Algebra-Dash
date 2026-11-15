@@ -1,3 +1,5 @@
+import time
+
 import pygame
 
 from .game_state import GameState
@@ -60,6 +62,7 @@ class PlayState(GameState):
 
         self.__settings_state: GameState | None = None
 
+        self.__pause_timer: Timer = Timer(0.1)
         self.__death_timer: Timer = Timer(SFXManager.get_length("death_sound") / 1800)
         self.__level_complete_timer: Timer = Timer(SFXManager.get_length("level_complete") / 1800)
 
@@ -68,15 +71,21 @@ class PlayState(GameState):
         self.__animation_velocity: pygame.Vector2 = pygame.Vector2(0, 0)
 
     def on_state_enter(self, *args, **kwargs) -> None:
+        self.__is_paused = False
         self.__settings_state = self._game_state_manager.game_states.get(self._game_state_manager.SETTINGS_STATE)
-        self.__player = Player(self.__settings_state.player_first_color,
-                               self.__settings_state.player_second_color, self.__settings_state.player_icons)
+        self.__player = Player(
+            self.__settings_state.player_first_color,
+            self.__settings_state.player_second_color,
+            self.__settings_state.player_icons
+        )
+        self.__player.platformer_mode = self.__settings_state.platformer_mode
         self.__level = Level()
         self.__level.load(self.level_path, self.__player)
         self.__level.set_player(self.__player)
         self.__camera = Camera(self.__player.rect.center + self.__player_offset)
         self.__is_paused = False
         pygame.mouse.set_visible(False)
+        MusicManager.play(start=self.__level.music_start_pos)
 
     def on_state_exit(self, *args, **kwargs) -> None:
         Level.save_data(self.level_path, death_count=self.__level.death_count)
@@ -93,13 +102,14 @@ class PlayState(GameState):
         MusicManager.unload()
 
     def retry(self) -> None:
-        self.__player = Player(self.__settings_state.player_first_color,
-                               self.__settings_state.player_second_color, self.__settings_state.player_icons)
+        print("-" * 45)
+        self.__player.reset()
         self.__level.reset()
         self.__level.set_player(self.__player)
         self.__camera = Camera(self.__player.rect.center + self.__player_offset)
         pygame.mouse.set_visible(False)
-        MusicManager.stop()
+        MusicManager.play(start=self.__level.music_start_pos + round(Window.DELTA, 5))
+        # round(Window.DELTA, 5) needed for synchronization
 
     def play_finish_animation(self) -> None:
         if round(self.__player.velocity):  # slows player down
@@ -116,26 +126,24 @@ class PlayState(GameState):
         self.__camera.update(self.__player.rect.center + self.__player_offset)
 
     def update(self, *args, **kwargs) -> None:
+        self.__pause_timer.update(self.retry)
         self.__death_timer.update(self.retry)
         self.__level_complete_timer.update(self._game_state_manager.change_state_to_previous)
-        if self.__death_timer.started or self.__level is None:
+
+        if self.__death_timer.started or self.__pause_timer.started or self.__level is None:
             return
 
         if self.__level_complete_timer.started:
             self.play_finish_animation()
             return
 
-        if not MusicManager.playing:
-            MusicManager.play(start=self.__level.music_start_pos)
-
         if pygame.key.get_just_pressed()[pygame.K_ESCAPE]:
             self.__is_paused = not self.__is_paused
             pygame.mouse.set_visible(self.__is_paused)
-
-        if self.__is_paused and not MusicManager.paused:
-            MusicManager.pause()
-        elif not self.__is_paused and MusicManager.paused:
-            MusicManager.unpause()
+            if self.__is_paused:
+                MusicManager.pause()
+            else:
+                MusicManager.unpause()
 
         if self.__is_paused:
             if self.__play_btn.is_just_pressed():
@@ -143,9 +151,8 @@ class PlayState(GameState):
                 pygame.time.delay(100)
 
             elif self.__retry_btn.is_just_pressed():
-                self.retry()
                 self.__is_paused = False
-                pygame.time.delay(100)
+                self.__pause_timer.start()
 
             elif self.__back_btn.is_just_pressed():
                 self._game_state_manager.change_state_to_previous()
@@ -153,8 +160,6 @@ class PlayState(GameState):
 
             pygame.mouse.set_visible(self.__is_paused)
             return
-
-        self.__player.platformer_mode = self.__settings_state.platformer_mode
 
         self.__camera.update(self.__player.rect.center + self.__player_offset)
         self.__level.update(self.__camera.offset)
@@ -184,7 +189,6 @@ class PlayState(GameState):
 
             self.__level.death_count += 1
             if self.__level.current_progress > self.__level.max_progress:
-
                 self.__level.max_progress = self.__level.current_progress
                 self.__level.save_data(
                     self.level_path,
@@ -192,8 +196,7 @@ class PlayState(GameState):
                     death_count=self.__level.death_count
                 )
 
-            if self.__settings_state.pause_after_death:
-                self.__is_paused = True
+            self.__is_paused = self.__settings_state.pause_after_death
 
     def draw(self, surface: pygame.Surface, *args, **kwargs) -> None:
         self.__level.draw(surface, self.__camera.offset, self.__settings_state.show_triggers, self.__settings_state.show_hitboxes)

@@ -56,10 +56,10 @@ class GameStateManager:
         self.__current_state = self.game_states.get(self.current_state_type, None)
         if self.__current_state is not None:
             # stops menu music
-            if not isinstance(self.__current_state, self.PLAY_MENU_MUSIC_IN) and MusicManager.loaded_music == "menu_music.ogg":
-                pygame.mixer.music.set_volume(round(self.game_states.get(self.SETTINGS_STATE).music_volume_slider.value) / 100)
-                MusicManager.stop()
-                MusicManager.unload()
+            # if not isinstance(self.__current_state, self.PLAY_MENU_MUSIC_IN) and MusicManager.loaded_music == "menu_music.ogg":
+            #     pygame.mixer.music.set_volume(round(self.game_states.get(self.SETTINGS_STATE).music_volume_slider.value) / 100)
+            #     MusicManager.stop()
+            #     MusicManager.unload()
 
             self.__current_state.on_state_enter()
 
@@ -68,9 +68,9 @@ class GameStateManager:
 
     def update(self) -> None:
         # plays menu music
-        if isinstance(self.__current_state, self.PLAY_MENU_MUSIC_IN) and not MusicManager.playing:
-            pygame.mixer.music.set_volume(round(self.game_states.get(self.SETTINGS_STATE).menu_music_volume_slider.value) / 100)
-            MusicManager.play("menu_music.ogg", fade_ms=9000)
+        # if isinstance(self.__current_state, self.PLAY_MENU_MUSIC_IN) and not MusicManager.playing:
+        #     pygame.mixer.music.set_volume(round(self.game_states.get(self.SETTINGS_STATE).menu_music_volume_slider.value) / 100)
+        #     MusicManager.play("menu_music.ogg", fade_ms=9000)
 
         self.__current_state.update()
 

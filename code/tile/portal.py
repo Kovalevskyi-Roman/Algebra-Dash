@@ -10,6 +10,7 @@ class Portal(Tile):
         self.__was_used: bool = False
 
     def on_player_collide(self, *args, **kwargs) -> None:
+        print(kwargs.get("level").MusicManager.position)
         if self.__was_used:
             return
 

@@ -38,6 +38,18 @@ class Player:
         self.jump_action: bool = False
         self.just_jump_action: bool = False
 
+    def reset(self) -> None:
+        self.rect = pygame.FRect(0, 0, Tile.SIZE, Tile.SIZE)
+        self.velocity = pygame.Vector2(0, 0)
+        self.move_speed = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
+        self.collision = {"top": False, "left": False, "bottom": False, "right": False}
+        self.current_game_mode = self.CUBE_MODE
+        self.alive = True
+        self.gravity_multiplier = 1
+        self.dash_direction = pygame.Vector2(0, 0)
+        self.jump_action = False
+        self.just_jump_action = False
+
     @classmethod
     def get_game_mode_type(cls, game_mode_name: str) -> type[GameMode]:
         match game_mode_name:

@@ -4,14 +4,15 @@ import pygame
 from game_state.game_state import GameState
 from .bottom_panel import BottomPanel
 from .tile_property_screen import TilePropertyScreen
-from level import Level
-from player import Player
-from music_manager import MusicManager
-from tile import Tile, TileManager
-from trigger import Trigger, TriggerManager, StartPosTrigger
+from .trigger_property_screen import TriggerPropertyScreen
+
 from window import Window
 from ui import Button, Slider
-from .trigger_property_screen import TriggerPropertyScreen
+from music_manager import MusicManager
+from level import Level
+from player import Player
+from tile import Tile, TileManager, Portal, SpeedBuster
+from trigger import Trigger, TriggerManager, StartPosTrigger
 
 
 class CursorMode(enum.Enum):
@@ -28,6 +29,7 @@ class TileEditorState(GameState):
         super().__init__(game_state_manager, *args, **kwargs)
 
         self.__tiles: list[Tile] = list()
+        self.__speed_busters: list[SpeedBuster] = list()
         self.__triggers: list[Trigger] = list()
         self.level_path: str = ""
 
@@ -41,6 +43,7 @@ class TileEditorState(GameState):
         self.__draw_hitboxes: bool = False
         self.__was_redacted: bool = False
         self.__bg_color: str = ""
+        self.__music_correction_timer: int = 0
 
         self.__bottom_panel: BottomPanel = BottomPanel()
 
@@ -79,7 +82,7 @@ class TileEditorState(GameState):
             pygame.Rect(8, Window.SIZE[1] / 2 + 32, 24, 24),
             pygame.image.load("../resources/textures/ui/stop_music_btn.png").convert_alpha()
         )
-        self.__music_pos: float = 0
+        self.__music_line_pos: float = 0
         self.__music_speed: float = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
 
         # tile rotating UI
@@ -113,7 +116,7 @@ class TileEditorState(GameState):
         self.__bg_color = Level.levels.get(self.level_path).get("bg_color", "#171727")
 
         MusicManager.load(Level.levels.get(self.level_path).get("music_name"))
-        self.__music_pos = 0
+        self.__music_line_pos = 0
         self.__music_speed = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
 
     def __save_level(self) -> None:
@@ -149,6 +152,51 @@ class TileEditorState(GameState):
         self.__cursor_mode = new_cursor_mode
         return True
 
+    def __update_music_control_ui(self) -> None:
+        if self.__play_music_btn.is_just_pressed():
+            if not MusicManager.playing:
+                self.__speed_busters = list(filter(lambda tile: hasattr(tile, "speed"), self.__tiles))
+                music_line_x = self.__camera_scroll.x - Tile.SIZE * 10
+                if music_line_x < 0:
+                    music_line_x = 0
+                self.__music_line_pos = music_line_x
+                music_start_pos = MusicManager.get_time_from_x_pos(music_line_x, self.__speed_busters)
+                music_start_pos += Level.levels.get(self.level_path).get("music_start_pos")
+                MusicManager.play(start=music_start_pos)
+            elif MusicManager.paused:
+                MusicManager.unpause()
+            else:
+                MusicManager.pause()
+
+        elif self.__stop_music_btn.is_pressed() and MusicManager.playing:
+            self.__music_line_pos = 0
+            self.__speed_busters.clear()
+            self.__music_speed = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
+            MusicManager.stop()
+
+        elif self.__rewind_music_btn.is_just_pressed() and MusicManager.playing:
+            MusicManager.rewind(1)
+            self.__music_line_pos = MusicManager.get_position_from_time(MusicManager.position, self.__speed_busters)
+
+        # music line update
+        if MusicManager.playing and not MusicManager.paused:
+            self.__music_line_pos = MusicManager.step_music_line(self.__music_line_pos, self.__speed_busters)
+            self.__music_correction_timer += 1
+            if self.__music_correction_timer <= Window.FPS:
+                return
+
+            self.__music_correction_timer = 0
+            MusicManager.set_position(MusicManager.position)
+            self.__music_line_pos = MusicManager.get_position_from_time(MusicManager.position, self.__speed_busters)
+
+    def __move_selected_objects(self, x: float = 0, y: float = 0) -> None:
+        for tile in self.__selected_tiles:
+            tile.rect.x += x
+            tile.rect.y += y
+        for trigger in self.__selected_triggers:
+            trigger.position.x += x
+            trigger.position.y += y
+
     def update(self, *args, **kwargs) -> None:
         keys_pressed = pygame.key.get_pressed()
         keys_just_pressed = pygame.key.get_just_pressed()
@@ -161,11 +209,8 @@ class TileEditorState(GameState):
                 self.__cursor_mode = CursorMode.SELECT
                 return
 
-            if self.__tile_property_screen.active:
+            if self.__tile_property_screen.active or self.__trigger_property_screen.active:
                 self.__tile_property_screen.on_escape_pressed()
-                return
-
-            if self.__trigger_property_screen.active:
                 self.__trigger_property_screen.on_escape_pressed()
                 return
 
@@ -203,25 +248,13 @@ class TileEditorState(GameState):
         if keys_pressed[pygame.K_LSHIFT] or keys_pressed[pygame.K_RSHIFT]:
             step = Tile.SIZE
         if keys_just_pressed[pygame.K_LEFT]:
-            for tile in self.__selected_tiles:
-                tile.rect.x -= step
-            for trigger in self.__selected_triggers:
-                trigger.position.x -= step
+            self.__move_selected_objects(x=-step)
         elif keys_just_pressed[pygame.K_RIGHT]:
-            for tile in self.__selected_tiles:
-                tile.rect.x += step
-            for trigger in self.__selected_triggers:
-                trigger.position.x += step
+            self.__move_selected_objects(x=step)
         elif keys_just_pressed[pygame.K_UP]:
-            for tile in self.__selected_tiles:
-                tile.rect.y -= step
-            for trigger in self.__selected_triggers:
-                trigger.position.y -= step
+            self.__move_selected_objects(y=-step)
         elif keys_just_pressed[pygame.K_DOWN]:
-            for tile in self.__selected_tiles:
-                tile.rect.y += step
-            for trigger in self.__selected_triggers:
-                trigger.position.y += step
+            self.__move_selected_objects(y=step)
 
         # cursor mode
         if keys_just_pressed[pygame.K_m]:
@@ -270,25 +303,9 @@ class TileEditorState(GameState):
             self.__selection_rect = None
             return
 
-        # music control buttons
-        if self.__play_music_btn.is_just_pressed():
-            if not MusicManager.playing:
-                MusicManager.play(start=Level.levels.get(self.level_path).get("music_start_pos"))
-            elif MusicManager.paused:
-                MusicManager.unpause()
-            else:
-                MusicManager.pause()
+        self.__update_music_control_ui()
 
-        elif self.__stop_music_btn.is_pressed() and MusicManager.playing:
-            self.__music_pos = 0
-            self.__music_speed = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
-            MusicManager.stop()
-
-        elif self.__rewind_music_btn.is_just_pressed() and MusicManager.playing:
-            MusicManager.rewind(1)
-            self.__music_pos = MusicManager.get_position_from_time(MusicManager.position, self.__tiles)
-
-        elif self.__obj_property_btn.is_just_pressed():
+        if self.__obj_property_btn.is_just_pressed():
             if self.__selected_tiles:
                 self.__tile_property_screen.active = True
                 self.__tile_property_screen.on_enter(list(self.__selected_tiles))
@@ -300,10 +317,6 @@ class TileEditorState(GameState):
                 self.__trigger_property_screen.on_enter([*self.__selected_triggers][0])
                 self.__cursor_mode = CursorMode.SELECT
                 return
-
-        # music line update
-        if MusicManager.playing and not MusicManager.paused:
-            self.__music_pos = MusicManager.step_music_line(self.__music_pos, self.__tiles)
 
         if not mouse_pressed[0]:
             self.__mouse_pressed_pos = None
@@ -420,6 +433,26 @@ class TileEditorState(GameState):
             if pressed_trigger:
                 self.__selected_triggers.add(pressed_trigger)
 
+    def __draw_game_mode_portal_bounds(self, surface: pygame.Surface, tile: Portal) -> None:
+        game_mode = Player.get_game_mode_type(tile.game_mode)
+        ground_level = tile.rect.centery // Tile.SIZE * Tile.SIZE + (game_mode.ground_level + 2) * Tile.SIZE
+        if ground_level >= Tile.SIZE:
+            ground_level = Tile.SIZE
+        ceil_level = ground_level - (game_mode.ground_level + game_mode.ceil_level + 3) * Tile.SIZE
+
+        # ground bound
+        pygame.draw.line(
+            surface, pygame.Color("#ffffff") - pygame.Color(self.__bg_color),
+            [tile.rect.x - self.__camera_scroll.x, ground_level - self.__camera_scroll.y],
+            [surface.get_width(), ground_level - self.__camera_scroll.y], width=3
+        )
+        # ceil bound
+        pygame.draw.line(
+            surface, pygame.Color("#ffffff") - pygame.Color(self.__bg_color),
+            [tile.rect.x - self.__camera_scroll.x, ceil_level - self.__camera_scroll.y],
+            [surface.get_width(), ceil_level - self.__camera_scroll.y], width=3
+        )
+
     def draw(self, surface: pygame.Surface, *args, **kwargs) -> None:
         if self.__tile_property_screen.active:
             self.__tile_property_screen.draw(surface)
@@ -441,13 +474,13 @@ class TileEditorState(GameState):
         # Y axis line
         pygame.draw.line(
             surface, "#00ff00",
-            [-self.__camera_scroll.x - Tile.SIZE, 0], [-self.__camera_scroll.x - Tile.SIZE, surface.get_height()],
+            [-self.__camera_scroll.x, 0], [-self.__camera_scroll.x, surface.get_height()],
             width=3
         )
         # music position line
         pygame.draw.line(
-            surface, "#003fa3",
-            [self.__music_pos - self.__camera_scroll.x, 0], [self.__music_pos - self.__camera_scroll.x, surface.get_height()]
+            surface, pygame.Color("#ffffff") - pygame.Color("#003fa3"),
+            [self.__music_line_pos - self.__camera_scroll.x, 0], [self.__music_line_pos - self.__camera_scroll.x, surface.get_height()]
         )
         # tiles
         for tile in self.__tiles:
@@ -462,25 +495,8 @@ class TileEditorState(GameState):
                 selection_surface.fill((0, 255, 0, 127))
                 surface.blit(selection_surface, tile.rect.topleft - self.__camera_scroll + tile.hitbox.topleft)
 
-            # if tile is a game mode portal
-            game_mode: str | None = TileManager.TILE_DATA.get(tile.id).get("properties", {}).get("game_mode", None)
-            if game_mode is not None:
-                # ceil level line
-                ceil_level = Player.get_game_mode_type(game_mode).ceil_level
-                pygame.draw.line(
-                    surface, pygame.Color("#ffffff") - pygame.Color(self.__bg_color),
-                    tile.rect.center - self.__camera_scroll - pygame.Vector2(0, ceil_level * Tile.SIZE),
-                    [surface.get_width(), tile.rect.centery - self.__camera_scroll.y - ceil_level * Tile.SIZE],
-                    width=3
-                )
-                # ground level line
-                ground_level = Player.get_game_mode_type(game_mode).ground_level
-                pygame.draw.line(
-                    surface, pygame.Color("#ffffff") - pygame.Color(self.__bg_color),
-                    tile.rect.center - self.__camera_scroll + pygame.Vector2(0, ground_level * Tile.SIZE),
-                    [surface.get_width(), tile.rect.centery - self.__camera_scroll.y + ground_level * Tile.SIZE],
-                    width=3
-                )
+            if isinstance(tile, Portal) and tile.__dict__.get("game_mode", None) is not None:
+                self.__draw_game_mode_portal_bounds(surface, tile)
 
         # triggers
         for trigger in self.__triggers:
@@ -496,6 +512,7 @@ class TileEditorState(GameState):
         # hammer icon
         if self.__cursor_mode == CursorMode.BUILD:
             surface.blit(self.__hammer_icon, pygame.Vector2(pygame.mouse.get_pos()) - pygame.Vector2(12, -6))
+
         # rotation and scale sliders
         elif self.__cursor_mode == CursorMode.ROTATE:
             self.__tile_rotation_slider.draw(surface)

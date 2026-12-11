@@ -4,8 +4,8 @@ from tile import Tile
 from game_state.icon_editor_state import IconEditorState
 
 class GameMode:
-    ground_level: int = 6
-    ceil_level: int = 6
+    ground_level: int = 4
+    ceil_level: int = 3
 
     def __init__(self, player: "Player") -> None:
         self._player = player

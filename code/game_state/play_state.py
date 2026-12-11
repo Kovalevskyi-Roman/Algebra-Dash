@@ -1,5 +1,3 @@
-import time
-
 import pygame
 
 from .game_state import GameState
@@ -65,6 +63,7 @@ class PlayState(GameState):
         self.__pause_timer: Timer = Timer(0.1)
         self.__death_timer: Timer = Timer(SFXManager.get_length("death_sound") / 1800)
         self.__level_complete_timer: Timer = Timer(SFXManager.get_length("level_complete") / 1800)
+        self.__music_correction_timer: int = 0
 
         self.__player_offset: pygame.Vector2 = pygame.Vector2(100, 0)
         self.__finish_direction: pygame.Vector2 = pygame.Vector2(0, 0)
@@ -81,7 +80,6 @@ class PlayState(GameState):
         self.__player.platformer_mode = self.__settings_state.platformer_mode
         self.__level = Level()
         self.__level.load(self.level_path, self.__player)
-        self.__level.set_player(self.__player)
         self.__camera = Camera(self.__player.rect.center + self.__player_offset)
         self.__is_paused = False
         pygame.mouse.set_visible(False)
@@ -97,19 +95,18 @@ class PlayState(GameState):
         self.__finish_direction = pygame.Vector2(0, 0)
         self.__animation_velocity = pygame.Vector2(0, 0)
         self.__player_offset = pygame.Vector2(100, 0)
+        self.__music_correction_timer = 0
         pygame.mouse.set_visible(True)
         MusicManager.stop()
         MusicManager.unload()
 
     def retry(self) -> None:
-        print("-" * 45)
         self.__player.reset()
         self.__level.reset()
-        self.__level.set_player(self.__player)
+        self.__level.update_passed_triggers()
         self.__camera = Camera(self.__player.rect.center + self.__player_offset)
         pygame.mouse.set_visible(False)
         MusicManager.play(start=self.__level.music_start_pos + round(Window.DELTA, 5))
-        # round(Window.DELTA, 5) needed for synchronization
 
     def play_finish_animation(self) -> None:
         if round(self.__player.velocity):  # slows player down
@@ -148,6 +145,7 @@ class PlayState(GameState):
         if self.__is_paused:
             if self.__play_btn.is_just_pressed():
                 self.__is_paused = False
+                MusicManager.unpause()
                 pygame.time.delay(100)
 
             elif self.__retry_btn.is_just_pressed():
@@ -164,10 +162,16 @@ class PlayState(GameState):
         self.__camera.update(self.__player.rect.center + self.__player_offset)
         self.__level.update(self.__camera.offset)
 
+        self.__music_correction_timer += 1
+        if self.__music_correction_timer > Window.FPS:
+            self.__music_correction_timer = 0
+            MusicManager.set_position(MusicManager.position)
+
         if self.__level.current_progress >= 100:
             MusicManager.fade_out(1000)
             SFXManager.play("level_complete")
             self.__level_complete_timer.start()
+            self.__level.current_progress = 100
             # find's finish direction for animation
             finish_screen_pos = pygame.Vector2(
                 self.__level.get_finish_screen_x(Window.SIZE[0], self.__camera.offset),
@@ -212,3 +216,6 @@ class PlayState(GameState):
         # current progress
         render: pygame.Surface = UIConfig.create_label("jetbrains_16l", f"{self.__level.current_progress}%")
         surface.blit(render, [surface.width / 2 - render.width / 2, 0])
+
+        # x = MusicManager.position * MusicManager.music_line_speed * Window.FPS - self.__camera.offset.x
+        # pygame.draw.line(surface, "black", [x, 0], [x, Window.SIZE[1]])

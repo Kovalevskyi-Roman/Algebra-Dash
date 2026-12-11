@@ -13,8 +13,6 @@ class MusicManager:
     position: float = 0.0  # in seconds
     music_line_speed: float = 0.0  # pixels per frame
 
-    # TODO: Fix music pos offsetting with start pos
-
     @classmethod
     def init(cls) -> None:
         music: list[str] = list()
@@ -137,30 +135,36 @@ class MusicManager:
     @classmethod
     def get_time_from_x_pos(cls, x_pos: float, tiles: list) -> float:
         time: float = 0.0
+        music_speed: float = TileManager.TILE_DATA.get("x2_speed_buster").get("properties").get("speed")
         speed_busters = filter(lambda tile: hasattr(tile, "speed"), tiles)
-        speed_busters = filter(lambda tile: tile.rect.x > x_pos, speed_busters)
+        speed_busters = filter(lambda tile: tile.rect.x <= x_pos, speed_busters)
         speed_busters = tuple(sorted(speed_busters, key=lambda tile: tile.rect.x))
 
         for i in range(len(speed_busters) - 1):
             speed_buster = speed_busters[i]
             next_speed_buster = speed_busters[i + 1]
 
+            # between X=0 and first speed_buster
             if not i:
-                time += speed_buster.rect.x / cls.music_line_speed / Window.FPS
-                cls.music_line_speed = speed_buster.speed
+                time += speed_buster.rect.x / (music_speed * Window.FPS)
+                music_speed = speed_buster.speed
 
-            time += (next_speed_buster.rect.x - speed_buster.rect.x) / cls.music_line_speed / Window.FPS
-            cls.music_line_speed = speed_buster.speed
+            time += (next_speed_buster.rect.x - speed_buster.rect.x) / (music_speed * Window.FPS)
+            music_speed = speed_buster.speed
 
+            # from last speed_buster to the end
             if i + 2 == len(speed_busters):
-                time += (x_pos - next_speed_buster.rect.x) / cls.music_line_speed / Window.FPS
+                time += (x_pos - next_speed_buster.rect.x) / (music_speed * Window.FPS)
 
         if len(speed_busters) == 1:
-            time += speed_busters[0].rect.x / cls.music_line_speed / Window.FPS
-            cls.music_line_speed = speed_busters[0].speed
-            time += (x_pos - speed_busters[0].rect.x) / cls.music_line_speed / Window.FPS
+            time += speed_busters[0].rect.x / (music_speed * Window.FPS)
+            music_speed = speed_busters[0].speed
+            time += (x_pos - speed_busters[0].rect.x) / (music_speed * Window.FPS)
 
         elif not speed_busters:
-            time = x_pos / (cls.music_line_speed * Window.FPS)
+            time = x_pos / (music_speed * Window.FPS)
+            
+        if time < 0:
+            time = 0
 
         return round(time, 5)

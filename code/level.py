@@ -42,7 +42,6 @@ class Level:
         self.ground_color: str = ""
         self.__original_bg_color: str = ""
         self.__original_ground_color: str = ""
-        self.MusicManager = MusicManager  # TODO: this used in portal.py file
 
         self.tiles: list[Tile] = list()
         self.__static_tiles: tuple[Tile, ...] = tuple()
@@ -82,6 +81,9 @@ class Level:
         except FileNotFoundError:
             print(f"Level with path: '{str(obj)}' has no level_data file.")
 
+        except json.decoder.JSONDecodeError:
+            raise json.JSONDecodeError(f"Failed to read level_data from '{str(obj)}\\level_data.json'.", "", 0)
+
     @classmethod
     def __decompress_tiles(cls, compressed_tiles: list[dict[str, int | dict[str, ...]]]) -> list[Tile]:
         tiles: list[Tile] = list()
@@ -112,28 +114,10 @@ class Level:
     @classmethod
     def get_triggers(cls, path: pathlib.Path | str) -> list[Trigger]:
         triggers: list[Trigger] = list()
-
-        # [TriggerManager.create_trigger(js_trigger) for js_trigger in cls.get_objects(path).get("triggers", [])]
         for json_trigger in cls.get_objects(path).get("triggers", []):
             triggers.append(TriggerManager.create_trigger(json_trigger))
 
         return triggers
-
-    def set_player(self, player: Player) -> None:
-        self.__player = player
-        self.collider.player = self.__player
-        self.ground_tile.rect.y = Tile.SIZE
-        self.ceil_tile.rect.y = -Tile.SIZE * 64
-
-        speed_busters = filter(lambda tile: hasattr(tile, "speed"), self.tiles)
-        speed_busters = list(sorted(speed_busters, key=lambda tile: tile.rect.x))
-
-        # set's player start position and updates all triggers before it
-        self.__player.rect.topleft = self.__start_pos
-        player_right = 0
-        while player_right < self.__player.rect.right:
-            player_right = MusicManager.step_music_line(player_right, speed_busters)
-            self.update_triggers(player_right)
 
     def __load_level_data_file(self) -> None:
         try:
@@ -175,11 +159,12 @@ class Level:
         self.__finish_x_pos = self.get_finish_pos(self.tiles).x
 
         self.__player = player
+        self.__player.rect.topleft = self.__start_pos
         self.collider = Collider(self.__player, self)
+        self.update_passed_triggers()
 
         self.music_start_pos = MusicManager.get_time_from_x_pos(self.__start_pos.x, self.tiles) + self.__MUSIC_START_POS
         MusicManager.load(self.music_name)
-        print(f"Music Start: {self.music_start_pos}")
 
     @classmethod
     def get_finish_pos(cls, tiles: list[Tile]) -> pygame.Vector2:
@@ -193,7 +178,7 @@ class Level:
     def get_start_pos(cls, triggers: list[Trigger]) -> pygame.Vector2:
         start_pos_triggers = list(filter(lambda trigger: isinstance(trigger, StartPosTrigger), triggers))
         if not start_pos_triggers:
-            return pygame.Vector2(0, 0)
+            return pygame.Vector2(-Tile.SIZE, 0)
 
         return max(start_pos_triggers, key=lambda trigger: trigger.position.x).position
 
@@ -282,64 +267,46 @@ class Level:
             json.dump(data, file)
 
     @classmethod
-    def save_data(cls, path: str, level_name: str = None, is_original: bool = None,
-                  max_progress: float = None, death_count: int = None, editor_scroll: pygame.Vector2 = None,
-                  music_name: str = None, music_start_pos: float = None, bg_color: str = None,
-                  ground_color: str = None) -> None:
+    def save_data(
+            cls, path: str, level_name: str = None, is_original: bool = None, max_progress: float = None,
+            death_count: int = None, editor_scroll: pygame.Vector2 = None, music_name: str = None,
+            music_start_pos: float = None, bg_color: str = None, ground_color: str = None
+    ) -> None:
 
-        level = list(filter(lambda lvl: lvl[0] == path, cls.levels.items()))
+        level: tuple = tuple(filter(lambda lvl: lvl[0] == path, cls.levels.items()))
         if not level:
             raise ValueError(f"Level with path '{path}' does not exist.")
+        level_data: dict[str, ...] = level[0][1]
 
-        if level_name is None:
-            level_name = level[0][1].get("level_name")
-        level[0][1]["level_name"] = level_name
+        if level_name:
+            level_data["level_name"] = level_name
 
-        if is_original is None:
-            is_original = level[0][1].get("is_original")
+        if is_original:
+            level_data["is_original"] = is_original
 
-        if max_progress is None:
-            max_progress = level[0][1].get("max_progress", 0)
-        level[0][1]["max_progress"] = max_progress
+        if max_progress:
+            level_data["max_progress"] = max_progress
 
-        if death_count is None:
-            death_count = level[0][1].get("death_count", 0)
-        level[0][1]["death_count"] = death_count
+        if death_count:
+            level_data["death_count"] = death_count
 
-        if editor_scroll is None:
-            editor_scroll = pygame.Vector2(level[0][1].get("editor_scroll", [0, 0]))
-        editor_scroll = [editor_scroll.x, editor_scroll.y]
-        level[0][1]["editor_scroll"] = editor_scroll
+        if editor_scroll:
+            level_data["editor_scroll"] = (editor_scroll.x, editor_scroll.y)
 
-        if music_name is None:
-            music_name = level[0][1].get("music_name", "")
-        level[0][1]["music_name"] = music_name
+        if music_name:
+            level_data["music_name"] = music_name
 
-        if music_start_pos is None:
-            music_start_pos = level[0][1].get("music_start_pos", 0)
-        level[0][1]["music_start_pos"] = music_start_pos
+        if music_start_pos:
+            level_data["music_start_pos"] = music_start_pos
 
-        if bg_color is None:
-            bg_color = level[0][1].get("bg_color", "#0000ff")
-        level[0][1]["bg_color"] = bg_color
+        if bg_color:
+            level_data["bg_color"] = bg_color
 
-        if ground_color is None:
-            ground_color = level[0][1].get("ground_color", "#000000")
-        level[0][1]["ground_color"] = ground_color
+        if ground_color:
+            level_data["ground_color"] = ground_color
 
         with open(path + "/level_data.json", "w") as level_data_file:
-            content: dict[str, ...] = {
-                "level_name": level_name,
-                "music_name": music_name,
-                "music_start_pos": music_start_pos,
-                "is_original": is_original,
-                "max_progress": max_progress,
-                "death_count": death_count,
-                "editor_scroll": editor_scroll,
-                "bg_color": bg_color,
-                "ground_color": ground_color
-            }
-            json.dump(content, level_data_file, indent=4)
+            json.dump(level_data, level_data_file, indent=4)
 
     @classmethod
     def create(cls) -> tuple[str, dict[str, str | bool | int]]:
@@ -376,17 +343,28 @@ class Level:
         cls.load_levels()
 
     def reset(self) -> None:
+        self.__player.rect.topleft = self.__start_pos
         self.bg_color = self.__original_bg_color
         self.ground_color = self.__original_ground_color
-        # self.music_start_pos = self.__MUSIC_START_POS
 
         self.tiles = [TileManager.clone_tile(tile) for tile in self.__static_tiles]
+        self.ground_tile.rect.y = Tile.SIZE
+        self.ceil_tile.rect.y = -Tile.SIZE * 64
         self.tiles.append(self.ground_tile)
         self.tiles.append(self.ceil_tile)
 
         self.__working_triggers.clear()
         for trigger in self.triggers:
             trigger.reset()
+
+    def update_passed_triggers(self) -> None:
+        speed_busters = filter(lambda tile: hasattr(tile, "speed"), self.tiles)
+        speed_busters = list(sorted(speed_busters, key=lambda tile: tile.rect.x))
+
+        player_right = 0
+        while player_right < self.__player.rect.right:
+            player_right = MusicManager.step_music_line(player_right, speed_busters)
+            self.update_triggers(player_right)
 
     def update_triggers(self, player_right: float) -> None:
         for trigger in self.triggers:

@@ -14,11 +14,14 @@ class MenuState(GameState):
         "1000-7=993",
         "g(x)=f(x)",
         "3x>10",
+        "8x-3=5",
         "(fg)'=f'g+fg'",
         "(f+g)'=f'+g'",
         "y=log(x)",
-        "log(x*y)=log(x)+log(y)"
-        "log(x/y)=log(x)-log(y)"
+        "lg(100)=2",
+        "ln(e)=1",
+        "y=sin(x)",
+        "y=cos(x)"
     )
 
     def __init__(self, game_state_manager, *args, **kwargs) -> None:
@@ -70,7 +73,7 @@ class MenuState(GameState):
         )
 
         self.__labels: list[dict[str, pygame.Surface | pygame.Vector2 | int]] = list()
-        for _ in range(28):
+        for _ in range(32):
             self.__labels.append(self.__create_label())
 
     def __create_label(self) -> dict[str, pygame.Surface | pygame.Vector2 | int]:
@@ -79,8 +82,8 @@ class MenuState(GameState):
         )
         label = pygame.transform.rotate(label, randint(-45, 45))
 
-        position = pygame.Vector2(randint(-50, Window.SIZE[0]), randint(0, Window.SIZE[1] - 60))
-        speed = randint(4, 8) / 10
+        position = pygame.Vector2(randint(-70, Window.SIZE[0] + 35), randint(-30, Window.SIZE[1] - 60))
+        speed = randint(3, 7) / 10
 
         return {
             "label": label,
@@ -104,7 +107,7 @@ class MenuState(GameState):
         active_labels = list()
         for label in self.__labels:
             label.get("position").y += label.get("speed")
-            if label.get("position").y < Window.SIZE[1]:
+            if label.get("position").y < Window.SIZE[1] + 30:
                 active_labels.append(label)
             else:
                 active_labels.append(self.__create_label())

@@ -7,10 +7,11 @@ from tile import Tile
 class Camera:
     def __init__(self, target: pygame.Vector2 | pygame.typing.SequenceLike[int | float]) -> None:
         self.target = pygame.Vector2(target)
-        self.zoom: float = 1.5
+        self.zoom: float = 1.75
         self.offset: pygame.Vector2 = pygame.Vector2(0, 0)
-        self.smoothness: float = 0.085
+        self.smoothness: float = 0.1
         # the closer value to 0 than smoother camera will be
+        self.boundary_box: pygame.Vector2 = pygame.Vector2(0, Tile.SIZE * 2)
 
         self.set_offset()
 
@@ -30,7 +31,11 @@ class Camera:
             round(self.target.y - (Window.SIZE[1] // 2) - self.offset.y - Tile.SIZE)
         )
 
-        self.offset += distance * self.smoothness
+        if abs(distance.x) >= self.boundary_box.x:
+            self.offset.x += distance.x * self.smoothness
+
+        if abs(distance.y) >= self.boundary_box.y:
+            self.offset.y += distance.y * self.smoothness * 0.25
 
     def draw(self, window: pygame.Surface) -> None:
         viewport = window

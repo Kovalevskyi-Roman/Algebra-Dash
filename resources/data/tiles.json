@@ -210,7 +210,7 @@
         "id": "cube_portal",
         "type": "portal",
         "texture": "cube_portal.png",
-        "size": [1, 2],
+        "size": [1.5, 2.85],
         "hitbox": [0.3, 0.05, 0.35, 0.9],
         "is_solid": false,
         "properties": {
@@ -221,7 +221,7 @@
         "id": "ship_portal",
         "type": "portal",
         "texture": "ship_portal.png",
-        "size": [1, 2],
+        "size": [1.5, 2.85],
         "hitbox": [0.3, 0.05, 0.35, 0.9],
         "is_solid": false,
         "properties": {
@@ -232,7 +232,7 @@
         "id": "ufo_portal",
         "type": "portal",
         "texture": "ufo_portal.png",
-        "size": [1, 2],
+        "size": [1.5, 2.85],
         "hitbox": [0.3, 0.05, 0.35, 0.9],
         "is_solid": false,
         "properties": {
@@ -243,7 +243,7 @@
         "id": "ball_portal",
         "type": "portal",
         "texture": "ball_portal.png",
-        "size": [1, 2],
+        "size": [1.5, 2.85],
         "hitbox": [0.3, 0.05, 0.35, 0.9],
         "is_solid": false,
         "properties": {
@@ -254,7 +254,7 @@
         "id": "wave_portal",
         "type": "portal",
         "texture": "wave_portal.png",
-        "size": [1, 2],
+        "size": [1.5, 2.85],
         "hitbox": [0.3, 0.05, 0.35, 0.9],
         "is_solid": false,
         "properties": {
@@ -270,7 +270,7 @@
         "hitbox": [0.35, 0.3, 0.25, 0.4],
         "is_solid": false,
         "properties": {
-            "speed": 3.3
+            "speed": 4.47
         }
     },
     {
@@ -281,7 +281,7 @@
         "hitbox": [0.4, 0.2, 0.2, 0.6],
         "is_solid": false,
         "properties": {
-            "speed": 4.5
+            "speed": 5.54
         }
     },
     {
@@ -292,7 +292,7 @@
         "hitbox": [0.2, 0.2, 0.52, 0.6],
         "is_solid": false,
         "properties": {
-            "speed": 5.8
+            "speed": 6.89
         }
     },
     {
@@ -303,7 +303,7 @@
         "hitbox": [0.2, 0.2, 0.6, 0.6],
         "is_solid": false,
         "properties": {
-            "speed": 6.95
+            "speed": 8.32
         }
     }
 ]

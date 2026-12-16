@@ -1,11 +1,13 @@
 import pygame
 
+from .ui_element import UIElement
 
-class Button:
-    def __init__(self, rect: pygame.typing.SequenceLike[int], texture: pygame.Surface | None = None,
-                 text: str = "", font: pygame.Font | None = None, antialias: bool = True,
-                 f_color: str = "#000000", bg_color: str | None = None) -> None:
-        self.rect: pygame.Rect = pygame.Rect(rect)
+
+class Button(UIElement):
+    def __init__(self, rect: pygame.Rect | pygame.typing.SequenceLike[int], texture: pygame.Surface | None = None, text: str = "",
+                 font: pygame.Font | None = None, antialias: bool = True,
+                 f_color: str = "#ffffff", bg_color: str | None = None, *args, **kwargs) -> None:
+        super().__init__(rect, *args, **kwargs)
         if texture is None:
             self.texture = pygame.Surface(self.rect.size)
         else:

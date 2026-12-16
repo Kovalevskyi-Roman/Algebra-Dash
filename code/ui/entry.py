@@ -1,23 +1,24 @@
 import pygame
 
 from .config import UIConfig
+from .ui_element import UIElement
 from window import Window
 
 
-class Entry:
+class Entry(UIElement):
     TEXT: str = "text"
     INT: str = "int"
     FLOAT: str = "float"
 
-    def __init__(self, rect: pygame.Rect, font: pygame.Font, f_color: str, texture: pygame.Surface | None = None,
-                 text: str = "", antialias: bool = True, max_text_length: int = 999, type_: str = TEXT) -> None:
+    def __init__(self, rect: pygame.Rect, font: pygame.Font, f_color: str, texture: pygame.Surface | None = None, text: str = "",
+                 antialias: bool = True, max_text_length: int = 99, type_: str = TEXT, *args, **kwargs) -> None:
         """
         Entry types:
          - **text**: any text is valid
          - **int**: only numbers are allowed
          - **float**: only numbers or numbers with floating point are allowed
         """
-        self.rect = rect
+        super().__init__(rect, *args, **kwargs)
         if texture is None:
             self.texture = pygame.Surface(self.rect.size)
         else:

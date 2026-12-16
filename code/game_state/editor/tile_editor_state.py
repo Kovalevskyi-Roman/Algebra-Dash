@@ -7,7 +7,7 @@ from .tile_property_screen import TilePropertyScreen
 from .trigger_property_screen import TriggerPropertyScreen
 
 from window import Window
-from ui import Button, Slider
+from ui import Button, Slider, UIConfig
 from music_manager import MusicManager
 from level import Level
 from player import Player
@@ -64,7 +64,7 @@ class TileEditorState(GameState):
             )
 
         self.__x_scroll_slider: Slider = Slider(
-            pygame.Vector2(Window.SIZE[0] / 4, 0), Window.SIZE[0] // 2,
+            pygame.Rect(Window.SIZE[0] / 4, 0, Window.SIZE[0] // 2, 0),
             -1000, 1000
         )
         # music control UI
@@ -87,17 +87,17 @@ class TileEditorState(GameState):
 
         # tile rotating UI
         self.__tile_rotation_slider: Slider = Slider(
-            pygame.Vector2(Window.SIZE[0] / 2 - 190, Window.SIZE[1] / 2), 500,
-            -180, 180
+            pygame.Rect(Window.SIZE[0] / 2 - 190, Window.SIZE[1] / 2, 500, 0),
+            -180, 180, font=UIConfig.fonts.get("jetbrains_20l"), text="Rotation"
         )
         # tile scaling UI
         self.__tile_scale_x_slider: Slider = Slider(
-            pygame.Vector2(Window.SIZE[0] / 2 - 190, Window.SIZE[1] / 2 - 40), 380,
-            0.5, 4
+            pygame.Rect(Window.SIZE[0] / 2 - 190, Window.SIZE[1] / 2 - 40, 380, 0),
+            0.5, 4, font=UIConfig.fonts.get("jetbrains_20l"), text="Width"
         )
         self.__tile_scale_y_slider: Slider = Slider(
-            pygame.Vector2(Window.SIZE[0] / 2 - 190, Window.SIZE[1] / 2 + 40), 380,
-            0.5, 4
+            pygame.Rect(Window.SIZE[0] / 2 - 190, Window.SIZE[1] / 2 + 40, 380, 0),
+            0.5, 4, font=UIConfig.fonts.get("jetbrains_20l"), text="Height"
         )
         # object property UI
         self.__obj_property_btn: Button = Button(

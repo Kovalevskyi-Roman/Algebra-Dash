@@ -1,0 +1,103 @@
+{
+    "name": "",
+    "type": "HBoxLayout",
+    "data": {
+        "rect": [0, 0, "window.width", "window.height"],
+        "padding": 16,
+        "elements": [
+            {
+                "name": "1",
+                "type": "VBoxLayout",
+                "data": {
+                    "rect": [8, 8, "window.width / 2 - 8", "window.height - 8"],
+                    "padding": 8,
+                    "elements": [
+                        {
+                            "name": "show_hitboxes",
+                            "type": "CheckBox",
+                            "data": {
+                                "text": "Show Hitboxes",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "show_triggers",
+                            "type": "CheckBox",
+                            "data": {
+                                "text": "Show Triggers",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "pause_after_death",
+                            "type": "CheckBox",
+                            "data": {
+                                "text": "Pause After Death",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "is_player_immortal",
+                            "type": "CheckBox",
+                            "data": {
+                                "text": "Is Player Immortal",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "platformer_mode",
+                            "type": "CheckBox",
+                            "data": {
+                                "text": "Platformer Mode",
+                                "font": "jetbrains_20l"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "2",
+                "type": "VBoxLayout",
+                "data": {
+                    "rect": [0, 32, "window.width / 2", "window.height - 32"],
+                    "padding": 60,
+                    "elements": [
+                        {
+                            "name": "music_volume",
+                            "type": "Slider",
+                            "data": {
+                                "rect": [0, 0, "window.width / 2 - 50", 16],
+                                "min_value": 0,
+                                "max_value": 100,
+                                "text": "Music volume",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "menu_music_volume",
+                            "type": "Slider",
+                            "data": {
+                                "rect": [0, 0, "window.width / 2 - 50", 16],
+                                "min_value": 0,
+                                "max_value": 100,
+                                "text": "Menu music volume",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "sfx_volume",
+                            "type": "Slider",
+                            "data": {
+                                "rect": [0, 0, "window.width / 2 - 50", 16],
+                                "min_value": 0,
+                                "max_value": 100,
+                                "text": "SFX volume",
+                                "font": "jetbrains_20l"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

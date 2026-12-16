@@ -64,20 +64,20 @@ class PlayState(GameState):
         self.__death_timer: Timer = Timer(SFXManager.get_length("death_sound") / 1800)
         self.__level_complete_timer: Timer = Timer(SFXManager.get_length("level_complete") / 1800)
         self.__music_correction_timer: int = 0
+        self.__player_died: bool = False
 
         self.__player_offset: pygame.Vector2 = pygame.Vector2(100, 0)
         self.__finish_direction: pygame.Vector2 = pygame.Vector2(0, 0)
         self.__animation_velocity: pygame.Vector2 = pygame.Vector2(0, 0)
 
     def on_state_enter(self, *args, **kwargs) -> None:
-        self.__is_paused = False
         self.__settings_state = self._game_state_manager.game_states.get(self._game_state_manager.SETTINGS_STATE)
         self.__player = Player(
             self.__settings_state.player_first_color,
             self.__settings_state.player_second_color,
             self.__settings_state.player_icons
         )
-        self.__player.platformer_mode = self.__settings_state.platformer_mode
+        self.__player.platformer_mode = self.__settings_state.platformer_mode.value
         self.__level = Level()
         self.__level.load(self.level_path, self.__player)
         self.__camera = Camera(self.__player.rect.center + self.__player_offset)
@@ -107,6 +107,11 @@ class PlayState(GameState):
         self.__camera = Camera(self.__player.rect.center + self.__player_offset)
         pygame.mouse.set_visible(False)
         MusicManager.play(start=self.__level.music_start_pos + round(Window.DELTA, 5))
+
+        if self.__player_died and self.__settings_state.pause_after_death.value:
+            self.__player_died = False
+            self.__is_paused = True
+            MusicManager.pause()
 
     def play_finish_animation(self) -> None:
         if round(self.__player.velocity):  # slows player down
@@ -183,10 +188,11 @@ class PlayState(GameState):
             Level.save_data(self.level_path, max_progress=100, death_count=self.__level.death_count)
             return
 
-        if self.__settings_state.is_player_immortal:
+        if self.__settings_state.is_player_immortal.value:
             self.__player.alive = True
 
         if not self.__player.alive:
+            self.__player_died = True
             MusicManager.fade_out(100)
             SFXManager.play("death_sound")
             self.__death_timer.start()
@@ -200,12 +206,14 @@ class PlayState(GameState):
                     death_count=self.__level.death_count
                 )
 
-            self.__is_paused = self.__settings_state.pause_after_death
-
     def draw(self, surface: pygame.Surface, *args, **kwargs) -> None:
-        self.__level.draw(surface, self.__camera.offset, self.__settings_state.show_triggers, self.__settings_state.show_hitboxes)
+        self.__level.draw(
+            surface, self.__camera.offset,
+            self.__settings_state.show_triggers.value,
+            self.__settings_state.show_hitboxes.value
+        )
 
-        if self.__settings_state.show_hitboxes and not self.__level_complete_timer.started:
+        if self.__settings_state.show_hitboxes.value and not self.__level_complete_timer.started:
             self.__player.draw_hitbox(surface, self.__camera.offset)
 
         self.__camera.draw(surface)

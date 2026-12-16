@@ -1,16 +1,25 @@
 import pygame
 
 from .config import UIConfig
+from .ui_element import UIElement
 
 
-class Slider:
-    def __init__(self, position: pygame.Vector2, width: int, min_value: float, max_value: float) -> None:
-        self.rect: pygame.Rect = pygame.Rect(position, (width, 16))
+class Slider(UIElement):
+    def __init__(self, rect: pygame.Rect, min_value: float, max_value: float,
+                 font: pygame.Font | None = None, text: str = "", f_color: str = "#ffffff", *args, **kwargs) -> None:
+        super().__init__(rect, *args, **kwargs)
         self.min_value = min_value
         self.max_value = max_value
         self.progress: float = 0
         self.value: float | int = self.min_value + self.max_value * self.progress
         self.is_collided: bool = False
+
+        self.font = font
+        self.text = text
+        self.f_color = f_color
+        self.__label: pygame.Surface | None = None
+        if self.text:
+            self.__label = font.render(self.text, True, self.f_color)
 
     def set_value(self, value: float | int) -> None:
         self.value = round(value, 1)
@@ -35,5 +44,11 @@ class Slider:
                            (self.rect.x + self.rect.width * self.progress, self.rect.centery),
                            self.rect.height / 2 + 2)
 
-        label = UIConfig.fonts.get("jetbrains_16l").render(str(self.value), True, "#ffffff")
-        surface.blit(label, (self.rect.centerx - label.get_width() / 2, self.rect.bottom))
+        value_label = UIConfig.create_label("jetbrains_16l", str(self.value))
+        surface.blit(value_label, (self.rect.centerx - value_label.get_width() / 2, self.rect.bottom))
+
+        if self.__label:
+            surface.blit(
+                self.__label,
+                [self.rect.centerx - self.__label.get_width() / 2, self.rect.y - self.__label.get_height()]
+            )

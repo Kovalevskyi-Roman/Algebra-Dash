@@ -1,9 +1,12 @@
 import pygame
 
-class ProgressBar:
-    def __init__(self, rect: pygame.Rect, min_value: float | int, max_value: float | int,
-                 bg_color: str = "#272727", progress_color: str = "#ff0000", border_radius: int = -1) -> None:
-        self.rect = rect
+from .ui_element import UIElement
+
+
+class ProgressBar(UIElement):
+    def __init__(self, rect: pygame.Rect, min_value: float | int, max_value: float | int, bg_color: str = "#272727",
+                 progress_color: str = "#ff0000", border_radius: int = -1, *args, **kwargs) -> None:
+        super().__init__(rect, *args, **kwargs)
         self.min_value = min_value
         self.max_value = max_value
         self.bg_color = bg_color

@@ -1,13 +1,11 @@
 import pygame
 
+from .check_box import CheckBox
+
 
 class UIConfig:
     fonts: dict[str: pygame.Font] | None = None
     CURSOR_BLINK_TIME: float = 0.45
-
-    CHECKBOX_SIZE: tuple[int, int] = (32, 32)
-    CHECKBOX_TEXTURE: pygame.Surface | None = None
-    CHECKBOX_ACTIVE_TEXTURE: pygame.Surface | None = None
 
     @classmethod
     def init(cls) -> None:
@@ -19,10 +17,7 @@ class UIConfig:
             "jetbrains_40m": pygame.font.Font("../resources/fonts/JetBrainsMono-Medium.ttf", 40)
         }
 
-        cls.CHECKBOX_TEXTURE = pygame.image.load("../resources/textures/ui/checkbox.png").convert_alpha()
-        cls.CHECKBOX_TEXTURE = pygame.transform.scale(cls.CHECKBOX_TEXTURE, cls.CHECKBOX_SIZE)
-        cls.CHECKBOX_ACTIVE_TEXTURE = pygame.image.load("../resources/textures/ui/checkbox_active.png").convert_alpha()
-        cls.CHECKBOX_ACTIVE_TEXTURE = pygame.transform.scale(cls.CHECKBOX_ACTIVE_TEXTURE, cls.CHECKBOX_SIZE)
+        CheckBox.load_texture()
 
     @classmethod
     def create_label(cls, font_name: str, text: str, f_color: str = "#ffffff",

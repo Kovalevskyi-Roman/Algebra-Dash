@@ -19,6 +19,7 @@ def main() -> None:
     UIConfig.init()
     TileManager.load_tile_data()
     TriggerManager.load_textures()
+    TriggerManager.load_triggers_ui()
     MusicManager.init()
     SFXManager.init()
     Level.load_levels()

@@ -77,7 +77,7 @@ class MenuState(GameState):
             self.__labels.append(self.__create_label())
 
     def __create_label(self) -> dict[str, pygame.Surface | pygame.Vector2 | int]:
-        label = UIConfig.create_label(
+        label = UIConfig.render_text(
             choice(list(UIConfig.fonts.keys())), choice(self.__LABELS), f_color="#" + choice(("6a", "9a", "b1")) * 3
         )
         label = pygame.transform.rotate(label, randint(-45, 45))

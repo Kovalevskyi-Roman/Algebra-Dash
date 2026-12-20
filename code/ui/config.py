@@ -20,8 +20,8 @@ class UIConfig:
         CheckBox.load_texture()
 
     @classmethod
-    def create_label(cls, font_name: str, text: str, f_color: str = "#ffffff",
-                     bg_color: str | None = None, antialias: bool = True) -> pygame.Surface:
+    def render_text(cls, font_name: str, text: str, f_color: str = "#ffffff",
+                    bg_color: str | None = None, antialias: bool = True) -> pygame.Surface:
         font = cls.fonts.get(font_name, None)
         if font is None:
             raise ValueError(f"Font '{font_name}' does not exist")

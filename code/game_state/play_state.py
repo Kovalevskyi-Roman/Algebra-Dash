@@ -222,7 +222,7 @@ class PlayState(GameState):
             surface.blit(self.__pause_surface, [0, 0])
 
         # current progress
-        render: pygame.Surface = UIConfig.create_label("jetbrains_16l", f"{self.__level.current_progress}%")
+        render: pygame.Surface = UIConfig.render_text("jetbrains_16l", f"{self.__level.current_progress}%")
         surface.blit(render, [surface.width / 2 - render.width / 2, 0])
 
         # x = MusicManager.position * MusicManager.music_line_speed * Window.FPS - self.__camera.offset.x

@@ -76,7 +76,7 @@ class DataEditorState(GameState):
             pygame.Rect(34, 64, 220, 32),
             UIConfig.fonts.get("jetbrains_20l"),
             "#000000",
-            type_=Entry.FLOAT,
+            entry_type=Entry.FLOAT,
             max_text_length=8
         )
         self.__music_start_pos_entry.texture.fill("#646464")

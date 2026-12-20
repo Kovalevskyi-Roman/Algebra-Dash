@@ -1,0 +1,57 @@
+{
+    "name": "",
+    "type": "VBoxLayout",
+    "data": {
+        "rect": [16, 16, "window.width - 16", "window.height - 16"],
+        "padding": 16,
+        "elements": [
+            {
+                "name": "",
+                "type": "HBoxLayout",
+                "data": {
+                    "rect": [0, 0, "window.width", "window.height / 12"],
+                    "padding": 0,
+                    "elements": [
+                        {
+                            "name": "",
+                            "type": "Label",
+                            "data": {
+                                "text": "Group ID:",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "group_id",
+                            "type": "Entry",
+                            "data": {
+                                "rect": [0, 0, 148, 32],
+                                "font": "jetbrains_20l",
+                                "bg_color": "#646464",
+                                "entry_type": "int"
+                            }
+                        },
+                        {
+                            "name": "",
+                            "type": "Label",
+                            "data": {
+                                "rect": [100, 0, 0, 0],
+                                "text": "Work time (seconds):",
+                                "font": "jetbrains_20l"
+                            }
+                        },
+                        {
+                            "name": "work_time",
+                            "type": "Entry",
+                            "data": {
+                                "rect": [0, 0, 148, 32],
+                                "font": "jetbrains_20l",
+                                "bg_color": "#646464",
+                                "entry_type": "float"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

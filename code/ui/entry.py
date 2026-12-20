@@ -11,7 +11,7 @@ class Entry(UIElement):
     FLOAT: str = "float"
 
     def __init__(self, rect: pygame.Rect, font: pygame.Font, f_color: str, texture: pygame.Surface | None = None, text: str = "",
-                 antialias: bool = True, max_text_length: int = 99, type_: str = TEXT, *args, **kwargs) -> None:
+                 antialias: bool = True, max_text_length: int = 99, entry_type: str = TEXT, bg_color: str = "#000000", *args, **kwargs) -> None:
         """
         Entry types:
          - **text**: any text is valid
@@ -19,8 +19,10 @@ class Entry(UIElement):
          - **float**: only numbers or numbers with floating point are allowed
         """
         super().__init__(rect, *args, **kwargs)
+        self.bg_color = bg_color
         if texture is None:
             self.texture = pygame.Surface(self.rect.size)
+            self.texture.fill(bg_color)
         else:
             self.texture = texture
         self.font = font
@@ -28,7 +30,7 @@ class Entry(UIElement):
         self.text: list[str] = list(text)
         self.antialias = antialias
         self.max_text_length = max_text_length
-        self.type = type_
+        self.entry_type = entry_type
 
         self.render: pygame.Surface = self.font.render(self.get_text(), self.antialias, self.f_color)
         self.active: bool = False
@@ -38,11 +40,22 @@ class Entry(UIElement):
     def render_text(self) -> None:
         self.render = self.font.render(self.get_text(), self.antialias, self.f_color)
 
-    def get_text(self) -> str:
-        return "".join(self.text)
+    def get_text(self, as_string: bool = True) -> str | int | float:
+        text = "".join(self.text)
+
+        if as_string or self.entry_type == self.TEXT:
+            return text
+
+        if self.entry_type == self.INT:
+            return int(text)
+
+        if self.entry_type == self.FLOAT:
+            return float(text)
+
+        return ""
 
     def set_text(self, text: str) -> None:
-        self.text = list(text)
+        self.text = list(str(text))
         self.render_text()
 
     def update(self) -> None:
@@ -88,13 +101,13 @@ class Entry(UIElement):
                 self.cursor_pos += 1
                 self.blink_timer += UIConfig.CURSOR_BLINK_TIME
                 char: str = event.text
-                if self.type == "text":
+                if self.entry_type == "text":
                     self.text.insert(self.cursor_pos, char)
 
-                elif self.type == "int" and (char.isdigit() or char == "-"):
+                elif self.entry_type == "int" and (char.isdigit() or char == "-"):
                     self.text.insert(self.cursor_pos, char)
 
-                elif self.type == "float" and (char.isdigit() or char == "." or char == "-"):
+                elif self.entry_type == "float" and (char.isdigit() or char == "." or char == "-"):
                     self.text.insert(self.cursor_pos, char)
 
                 self.render_text()
@@ -105,7 +118,7 @@ class Entry(UIElement):
             self.rect.x + self.rect.w / 2 - self.render.width / 2,
             self.rect.y + self.rect.h / 2 - self.render.height / 2
         )
-        if self.type == self.INT or self.type == self.FLOAT:
+        if self.entry_type == self.INT or self.entry_type == self.FLOAT:
             render_pos.x = self.rect.x + 2
 
         surface.blit(self.render, render_pos)

@@ -1,0 +1,66 @@
+[
+    {
+        "name": "",
+        "type": "HBoxLayout",
+        "data": {
+            "rect": [0, 0, 0, "window.height / 12"],
+            "padding": 0,
+            "elements": [
+                {
+                    "name": "",
+                    "type": "Label",
+                    "data": {
+                        "text": "Player game mode:",
+                        "font": "jetbrains_20l"
+                    }
+                },
+                {
+                    "name": "game_mode",
+                    "type": "Entry",
+                    "data": {
+                        "rect": [0, 0, 148, 32],
+                        "font": "jetbrains_20l",
+                        "bg_color": "#646464"
+                    }
+                },
+                {
+                    "name": "flip_gravity",
+                    "type": "CheckBox",
+                    "data": {
+                        "text": "Flip player gravity",
+                        "font": "jetbrains_20l"
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "",
+        "type": "HBoxLayout",
+        "data": {
+            "rect": [0, 0, 0, "window.height / 12"],
+            "padding": 0,
+            "elements": [
+                {
+                    "name": "",
+                    "type": "Label",
+                    "data": {
+                        "rect": [-100, 0, 0, 0],
+                        "text": "Player speed:",
+                        "font": "jetbrains_20l"
+                    }
+                },
+                {
+                    "name": "speed",
+                    "type": "Entry",
+                    "data": {
+                        "rect": [0, 0, 148, 32],
+                        "font": "jetbrains_20l",
+                        "bg_color": "#646464",
+                        "entry_type": "int"
+                    }
+                }
+            ]
+        }
+    }
+]

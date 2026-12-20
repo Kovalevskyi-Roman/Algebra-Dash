@@ -154,14 +154,21 @@ class Level:
         self.tiles.append(self.ceil_tile)
 
         self.triggers = self.get_triggers(self.path)
-
-        self.__start_pos = self.get_start_pos(self.triggers)
+        start_pos_trigger: StartPosTrigger = self.get_start_pos(self.triggers)
         self.__finish_x_pos = self.get_finish_pos(self.tiles).x
 
         self.__player = player
         self.__player.rect.topleft = self.__start_pos
         self.collider = Collider(self.__player, self)
         self.update_passed_triggers()
+
+        if start_pos_trigger is not None:
+            self.__player.rect.topleft = start_pos_trigger.position
+            self.__player.gravity_multiplier = -1 if start_pos_trigger.data.get("flip_gravity", False) else 1
+            self.__player.current_game_mode = Player.get_game_mode_type(start_pos_trigger.data.get("game_mode"))
+            self.__player.move_speed = TileManager.TILE_DATA.get(
+                f"x{start_pos_trigger.data.get("speed")}_speed_buster"
+            ).get("properties").get("speed")
 
         self.music_start_pos = MusicManager.get_time_from_x_pos(self.__start_pos.x, self.tiles) + self.__MUSIC_START_POS
         MusicManager.load(self.music_name)
@@ -175,12 +182,12 @@ class Level:
         return pygame.Vector2(max(tiles, key=lambda tile: tile.rect.x).rect.topleft) + (Tile.SIZE * extra_tiles, 0)
 
     @classmethod
-    def get_start_pos(cls, triggers: list[Trigger]) -> pygame.Vector2:
+    def get_start_pos(cls, triggers: list[Trigger]) -> StartPosTrigger | None:
         start_pos_triggers = list(filter(lambda trigger: isinstance(trigger, StartPosTrigger), triggers))
         if not start_pos_triggers:
-            return pygame.Vector2(-Tile.SIZE, 0)
+            return None
 
-        return max(start_pos_triggers, key=lambda trigger: trigger.position.x).position
+        return max(start_pos_triggers, key=lambda trigger: trigger.position.x)
 
     @classmethod
     def get_sorted_tiles(cls, tiles: list[Tile]) -> list[Tile]:

@@ -5,6 +5,7 @@ from ui.layout.layout import Layout
 from ui.layout.v_box_layout import VBoxLayout
 from ui.layout.h_box_layout import HBoxLayout
 from ui.ui_element import UIElement
+from ui.label import Label
 from ui.button import Button
 from ui.check_box import CheckBox
 from ui.entry import Entry
@@ -20,10 +21,13 @@ from window import Window
 #   5: Initializes parent node and passes its data as arguments
 #   _: Next steps depends on parent node
 
-def convert_ui_element_type(type_name: str) -> type[UIElement] | str:
+def get_element_type_from_str(type_name: str) -> type[UIElement] | str:
     match type_name:
         case UIElement.__name__:
             return UIElement
+
+        case Label.__name__:
+            return Label
 
         case Button.__name__:
             return Button
@@ -52,20 +56,23 @@ def convert_ui_element_type(type_name: str) -> type[UIElement] | str:
         case _:
             return type_name
 
-def get_ui(path: str) -> UIElement | Any:
-    content: dict[str, ...] = dict()
+def load_ui_file(path: str) -> dict[str, Any] | list[dict[str, Any]]:
     with open(path) as file:
         raw_content = file.read()
         raw_content = raw_content.replace("window.width", str(Window.SIZE[0]))
         raw_content = raw_content.replace("window.height", str(Window.SIZE[1]))
 
-        content = json.loads(raw_content)
+        return json.loads(raw_content)
 
-    converted_content: dict[str, ...] = convert_types(content)
+def convert_element_type(parent_element: dict[str, Any]) -> dict[str, Any]:
+    parent_element["type"] = get_element_type_from_str(parent_element["type"])
+    if parent_element.get("data", {}).get("elements", []):
+        for child_element in parent_element.get("data", {}).get("elements"):
+            convert_element_type(child_element)
 
-    return converted_content.get("type")(**converted_content.get("data"))
+    return parent_element
 
-def convert_types(json_layout: dict[str, ...]) -> dict[str, ...]:
+def convert_ui_file_types(ui_file_content: dict[str, Any] | list[dict[str, Any]]) -> dict[str, Any] | list[dict[str, Any]]:
     """
     Replaces all elements type, from string object to actual class object
 
@@ -73,9 +80,17 @@ def convert_types(json_layout: dict[str, ...]) -> dict[str, ...]:
     {"name": "button", "type": "Button", "data": {...}} =>
     {"name": "button", "type": class<Button>, "data": {...}}
     """
-    json_layout["type"] = convert_ui_element_type(json_layout.get("type"))
-    if json_layout.get("data", {}).get("elements", []):
-        for element in json_layout.get("data", {}).get("elements", []):
-            convert_types(element)
+    if isinstance(ui_file_content, dict):
+        return convert_element_type(ui_file_content)
 
-    return json_layout
+    for element in ui_file_content:
+        element = convert_element_type(element)
+
+    return ui_file_content
+
+def get_ui(path: str) -> UIElement | Any:
+    content: dict[str, Any] = load_ui_file(path)
+    converted_content: dict[str, Any] = convert_ui_file_types(content)
+    parent_element: type[UIElement] = converted_content.get("type")
+
+    return parent_element(**converted_content.get("data"))

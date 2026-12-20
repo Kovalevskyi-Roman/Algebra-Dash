@@ -131,12 +131,12 @@ class TileManager:
             raise ValueError("Could not create Tile from JSON because JSON is None.")
 
         tile_id: str = json_tile.get("id")
-        tile_position: list | tuple = json_tile.get("xy", json_tile.get("position"))
-        scale_x: float = json_tile.get("sx", json_tile.get("scale_x", 1))
-        scale_y: float = json_tile.get("sy", json_tile.get("scale_y", 1))
-        flip_x: bool = json_tile.get("fx", json_tile.get("flip_x", False))
-        flip_y: bool = json_tile.get("fy", json_tile.get("flip_y", False))
-        rotation: int = json_tile.get("rot", json_tile.get("rotation", 0))
+        tile_position: list | tuple = json_tile.get("xy")
+        scale_x: float = json_tile.get("sx", 1)
+        scale_y: float = json_tile.get("sy", 1)
+        flip_x: bool = json_tile.get("fx", False)
+        flip_y: bool = json_tile.get("fy", False)
+        rotation: int = json_tile.get("rt", json_tile.get("rot", 0))
         color: str = json_tile.get("c", "#ffffff")
         group_ids: set[int] = json_tile.get("gIds", set())
 

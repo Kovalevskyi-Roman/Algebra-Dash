@@ -45,7 +45,7 @@
 
 - [ ] Triggers
     - [x] Tile groups
-    - [ ] Start pos
+    - [x] Start pos
     - [x] Move trigger
     - [x] Color trigger
     - [ ] Follow trigger

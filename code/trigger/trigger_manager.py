@@ -42,6 +42,11 @@ class TriggerManager:
         cls.__selection_surface.fill((0, 255, 0, 127))
 
     @classmethod
+    def load_triggers_ui(cls) -> None:
+        for trigger in cls.TRIGGERS.values():
+            trigger.load_ui_layout()
+
+    @classmethod
     def create_trigger(cls, json_trigger: dict[str, ...]) -> Trigger:
         trigger_type = cls.TRIGGERS.get(json_trigger.get("id"), None)
 

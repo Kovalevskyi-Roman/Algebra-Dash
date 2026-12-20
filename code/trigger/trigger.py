@@ -1,9 +1,12 @@
 import pygame
 
 from window import Window
+from ui import Layout, get_ui
 
 
 class Trigger:
+    ui_layout: Layout | None = None
+
     def __init__(self, json_trigger: dict[str, ...]) -> None:
         self.id: str = ""
         self.position: pygame.Vector2 | None = None
@@ -16,6 +19,10 @@ class Trigger:
         self.from_json(json_trigger)
 
         self.remaining_time: float = self.work_time
+
+    @classmethod
+    def load_ui_layout(cls) -> None:
+        cls.ui_layout = get_ui("../resources/data/ui/trigger_ui.json")
 
     def from_json(self, json_trigger: dict[str, ...]) -> None:
         self.id = json_trigger.get("id", self.id)

@@ -21,6 +21,9 @@ class Slider(UIElement):
         if self.text:
             self.__label = font.render(self.text, True, self.f_color)
 
+        if self.rect.height == 0:
+            self.rect.height = 16
+
     def set_value(self, value: float | int) -> None:
         self.value = round(value, 1)
         self.progress = round((self.value - self.min_value) / (self.max_value - self.min_value), 2)
@@ -44,7 +47,7 @@ class Slider(UIElement):
                            (self.rect.x + self.rect.width * self.progress, self.rect.centery),
                            self.rect.height / 2 + 2)
 
-        value_label = UIConfig.create_label("jetbrains_16l", str(self.value))
+        value_label = UIConfig.render_text("jetbrains_16l", str(self.value))
         surface.blit(value_label, (self.rect.centerx - value_label.get_width() / 2, self.rect.bottom))
 
         if self.__label:

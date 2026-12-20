@@ -1,0 +1,29 @@
+[
+    {
+        "name": "",
+        "type": "HBoxLayout",
+        "data": {
+            "rect": [0, 0, 0, "window.height / 12"],
+            "padding": 0,
+            "elements": [
+                {
+                    "name": "",
+                    "type": "Label",
+                    "data": {
+                        "text": "Color:",
+                        "font": "jetbrains_20l"
+                    }
+                },
+                {
+                    "name": "color",
+                    "type": "Entry",
+                    "data": {
+                        "rect": [0, 0, 148, 32],
+                        "font": "jetbrains_20l",
+                        "bg_color": "#646464"
+                    }
+                }
+            ]
+        }
+    }
+]

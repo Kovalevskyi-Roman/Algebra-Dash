@@ -1,7 +1,8 @@
 
 from .config import UIConfig
-from .ui_loader import get_ui, convert_ui_element_type
+from .ui_loader import get_element_type_from_str, load_ui_file, convert_ui_file_types, get_ui
 from .ui_element import UIElement
+from .label import Label
 from .button import Button
 from .check_box import CheckBox
 from .entry import Entry

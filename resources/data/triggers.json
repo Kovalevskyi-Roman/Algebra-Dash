@@ -8,6 +8,10 @@
         "texture_path": "color_trigger.png"
     },
     {
+        "id": "sfx_trigger",
+        "texture_path": "sfx_trigger.png"
+    },
+    {
         "id": "start_pos_trigger",
         "texture_path": "start_pos_trigger.png"
     }

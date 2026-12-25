@@ -1,6 +1,7 @@
 import json
 
 from typing import Any
+
 from ui.layout.layout import Layout
 from ui.layout.v_box_layout import VBoxLayout
 from ui.layout.h_box_layout import HBoxLayout
@@ -10,8 +11,11 @@ from ui.button import Button
 from ui.check_box import CheckBox
 from ui.entry import Entry
 from ui.slider import Slider
+from ui.select import Select
 from ui.progress_bar import ProgressBar
 from window import Window
+from sfx_manager import SFXManager
+from game_state.icon_editor_state import IconEditorState
 
 # UI loading process:
 #   1: Reads file
@@ -41,6 +45,9 @@ def get_element_type_from_str(type_name: str) -> type[UIElement] | str:
         case Slider.__name__:
             return Slider
 
+        case Select.__name__:
+            return Select
+
         case ProgressBar.__name__:
             return ProgressBar
 
@@ -61,6 +68,8 @@ def load_ui_file(path: str) -> dict[str, Any] | list[dict[str, Any]]:
         raw_content = file.read()
         raw_content = raw_content.replace("window.width", str(Window.SIZE[0]))
         raw_content = raw_content.replace("window.height", str(Window.SIZE[1]))
+        raw_content = raw_content.replace("sound_effects", str(list(SFXManager.sounds.keys())))
+        raw_content = raw_content.replace("game_modes", str(list(IconEditorState.icons.keys())))
 
         return json.loads(raw_content)
 

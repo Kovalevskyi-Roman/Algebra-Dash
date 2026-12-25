@@ -10,12 +10,8 @@ class StartPosTrigger(Trigger):
         super().__init__(json_trigger)
         self.texture_offset = pygame.Vector2(Tile.SIZE, Tile.SIZE) * 0.5
 
-        if not self.data.get("speed", False):
-            self.data["speed"] = 2
-
-        if not self.data.get("game_mode", False):
-            self.data["game_mode"] = "cube"
-
+        self.data["speed"] = self.data.get("speed", 2)
+        self.data["game_mode"] = self.data.get("game_mode", "cube")
         self.data["flip_gravity"] = self.data.get("flip_gravity", False)
 
     @classmethod

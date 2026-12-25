@@ -61,8 +61,8 @@ class PlayState(GameState):
         self.__settings_state: GameState | None = None
 
         self.__pause_timer: Timer = Timer(0.1)
-        self.__death_timer: Timer = Timer(SFXManager.get_length("death_sound") / 1800)
-        self.__level_complete_timer: Timer = Timer(SFXManager.get_length("level_complete") / 1800)
+        self.__death_timer: Timer = Timer(SFXManager.get_length("death_sound") / 1.8)
+        self.__level_complete_timer: Timer = Timer(SFXManager.get_length("level_complete") / 1.8)
         self.__music_correction_timer: int = 0
         self.__player_died: bool = False
 
@@ -112,6 +112,7 @@ class PlayState(GameState):
             self.__player_died = False
             self.__is_paused = True
             MusicManager.pause()
+            SFXManager.pause()
 
     def play_finish_animation(self) -> None:
         if round(self.__player.velocity):  # slows player down
@@ -144,13 +145,16 @@ class PlayState(GameState):
             pygame.mouse.set_visible(self.__is_paused)
             if self.__is_paused:
                 MusicManager.pause()
+                SFXManager.pause()
             else:
                 MusicManager.unpause()
+                SFXManager.unpause()
 
         if self.__is_paused:
             if self.__play_btn.is_just_pressed():
                 self.__is_paused = False
                 MusicManager.unpause()
+                SFXManager.pause()
                 pygame.time.delay(100)
 
             elif self.__retry_btn.is_just_pressed():
@@ -174,6 +178,7 @@ class PlayState(GameState):
 
         if self.__level.current_progress >= 100:
             MusicManager.fade_out(1000)
+            SFXManager.stop()
             SFXManager.play("level_complete")
             self.__level_complete_timer.start()
             self.__level.current_progress = 100
@@ -194,6 +199,7 @@ class PlayState(GameState):
         if not self.__player.alive:
             self.__player_died = True
             MusicManager.fade_out(100)
+            SFXManager.stop()
             SFXManager.play("death_sound")
             self.__death_timer.start()
 

@@ -3,24 +3,26 @@
         "name": "",
         "type": "HBoxLayout",
         "data": {
-            "rect": [0, 0, 0, "window.height / 12"],
+            "rect": [0, 0, 0, "window.height / 6"],
             "padding": 0,
             "elements": [
                 {
                     "name": "",
                     "type": "Label",
                     "data": {
-                        "text": "Player game mode:",
+                        "rect": [0, 0, 0, 0],
+                        "text": "Player speed:",
                         "font": "jetbrains_20l"
                     }
                 },
                 {
-                    "name": "game_mode",
-                    "type": "Entry",
+                    "name": "speed",
+                    "type": "Select",
                     "data": {
                         "rect": [0, 0, 148, 32],
                         "font": "jetbrains_20l",
-                        "bg_color": "#646464"
+                        "bg_color": "#646464",
+                        "values": [1, 2, 3, 4]
                     }
                 },
                 {
@@ -38,26 +40,25 @@
         "name": "",
         "type": "HBoxLayout",
         "data": {
-            "rect": [0, 0, 0, "window.height / 12"],
+            "rect": [0, 50, 0, "window.height / 12"],
             "padding": 0,
             "elements": [
                 {
                     "name": "",
                     "type": "Label",
                     "data": {
-                        "rect": [-100, 0, 0, 0],
-                        "text": "Player speed:",
+                        "text": "Player game mode:",
                         "font": "jetbrains_20l"
                     }
                 },
                 {
-                    "name": "speed",
-                    "type": "Entry",
+                    "name": "game_mode",
+                    "type": "Select",
                     "data": {
                         "rect": [0, 0, 148, 32],
                         "font": "jetbrains_20l",
                         "bg_color": "#646464",
-                        "entry_type": "int"
+                        "values": "game_modes"
                     }
                 }
             ]

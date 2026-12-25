@@ -8,10 +8,8 @@ from ui import VBoxLayout, load_ui_file, convert_ui_file_types
 class MoveTrigger(Trigger):
     def __init__(self, json_trigger: dict[str, ...]) -> None:
         super().__init__(json_trigger)
-
-        if not self.data.get("by_x", False) or not self.data.get("by_y", False):
-            self.data["by_x"] = self.data.get("by_x", 0)
-            self.data["by_y"] = self.data.get("by_y", 0)
+        self.data["by_x"] = self.data.get("by_x", 0)
+        self.data["by_y"] = self.data.get("by_y", 0)
 
         self.__move_by: pygame.Vector2 = pygame.Vector2(self.data.get("by_x", 0), self.data.get("by_y", 0)) / self.iterations
 

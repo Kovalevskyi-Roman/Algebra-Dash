@@ -8,6 +8,7 @@ from .check_box import CheckBox
 from .entry import Entry
 from .progress_bar import ProgressBar
 from .slider import Slider
+from .select import Select
 
 from .layout.layout import Layout
 from .layout.v_box_layout import VBoxLayout

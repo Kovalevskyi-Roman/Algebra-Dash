@@ -4,6 +4,7 @@ import pygame
 from .trigger import Trigger
 from .move_trigger import MoveTrigger
 from .color_trigger import ColorTrigger
+from .sfx_trigger import SFXTrigger
 from .start_pos_trigger import StartPosTrigger
 from tile import Tile
 
@@ -13,6 +14,7 @@ class TriggerManager:
         "trigger": Trigger,
         "move_trigger": MoveTrigger,
         "color_trigger": ColorTrigger,
+        "sfx_trigger": SFXTrigger,
         "start_pos_trigger": StartPosTrigger
     }
     textures: dict[str, pygame.Surface] = dict()

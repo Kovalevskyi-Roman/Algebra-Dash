@@ -1,0 +1,78 @@
+[
+    {
+        "name": "",
+        "type": "HBoxLayout",
+        "data": {
+            "rect": [0, 0, 0, "window.height / 12"],
+            "padding": 0,
+            "elements": [
+                {
+                    "name": "",
+                    "type": "Label",
+                    "data": {
+                        "text": "Volume (0->1):",
+                        "font": "jetbrains_20l"
+                    }
+                },
+                {
+                    "name": "volume",
+                    "type": "Entry",
+                    "data": {
+                        "rect": [0, 0, 148, 32],
+                        "font": "jetbrains_20l",
+                        "bg_color": "#646464",
+                        "entry_type": "float",
+                        "max_text_length": 4
+                    }
+                },
+                {
+                    "name": "",
+                    "type": "Label",
+                    "data": {
+                        "text": "Loops:",
+                        "font": "jetbrains_20l"
+                    }
+                },
+                {
+                    "name": "loops",
+                    "type": "Entry",
+                    "data": {
+                        "rect": [0, 0, 148, 32],
+                        "font": "jetbrains_20l",
+                        "bg_color": "#646464",
+                        "entry_type": "int",
+                        "max_text_length": 3
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "",
+        "type": "HBoxLayout",
+        "data": {
+            "rect": [0, 0, 0, "window.height / 12"],
+            "padding": 0,
+            "elements": [
+                {
+                    "name": "",
+                    "type": "Label",
+                    "data": {
+                        "text": "Sound name:",
+                        "font": "jetbrains_20l"
+                    }
+                },
+                {
+                    "name": "sound",
+                    "type": "Select",
+                    "data": {
+                        "rect": [0, 0, 400, 32],
+                        "font": "jetbrains_20l",
+                        "bg_color": "#646464",
+                        "values": "sound_effects"
+                    }
+                }
+            ]
+        }
+    }
+]

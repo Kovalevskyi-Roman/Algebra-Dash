@@ -17,13 +17,22 @@
         - [ ] Editor state
             - [ ] Editor state UI
             - [x] Editor music line
+            - [ ] Tile and trigger copy/paste
 
 - [x] UI
+    - [x] UI loading
     - [x] Config
+    - [x] Label
     - [x] Button
     - [x] Input
     - [x] Progress bar
     - [x] Slider
+    - [x] Select
+    - [ ] Layout
+      - [x] Vertical box
+      - [x] Horizontal box
+      - [ ] Grid
+      - [ ] Pane
 
 - [x] Level saving
     - [x] Tiles compression
@@ -39,18 +48,25 @@
     - [x] Spike
     - [x] Speed busters
     - [x] Orbs
+      - [ ] Math orb
     - [ ] Portals
         - [x] Gravity portals
+        - [ ] Camera flip portals
         - [ ] Game mode portals
 
 - [ ] Triggers
     - [x] Tile groups
     - [x] Start pos
+    - [ ] Show trigger
+    - [ ] Hide trigger
     - [x] Move trigger
     - [x] Color trigger
+    - [ ] Alpha trigger
     - [ ] Follow trigger
+    - [ ] Touch trigger
     - [ ] Toggle trigger
-    - [ ] SFX trigger
+    - [ ] Stop trigger
+    - [x] SFX trigger
     - [ ] Camera trigger
 
 - [ ] Player dual mode

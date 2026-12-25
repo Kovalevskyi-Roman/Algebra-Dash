@@ -43,7 +43,9 @@ class VBoxLayout(Layout):
             entry_type=element_data.get("entry_type", Entry.TEXT),
             centered=element_data.get("centered", False),
             elements=element_data.get("elements", None),
-            padding=element_data.get("padding", 0)
+            padding=element_data.get("padding", 0),
+            values=element_data.get("values", []),
+            default=element_data.get("default", 0)
         )
 
         self.elements.append({"name": name, "element": element})

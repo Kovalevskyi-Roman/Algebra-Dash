@@ -10,9 +10,7 @@ from ui import VBoxLayout, load_ui_file, convert_ui_file_types, UIConfig
 class ColorTrigger(Trigger):
     def __init__(self, json_trigger: dict[str, ...]) -> None:
         super().__init__(json_trigger)
-
-        if not self.data.get("color", False):
-            self.data["color"] = "#000000"
+        self.data["color"] = self.data.get("color", "#000000")
 
         self.__color = pygame.Color(UIConfig.fix_hex_color(self.data.get("color")))
 

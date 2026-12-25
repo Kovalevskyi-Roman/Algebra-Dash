@@ -1,7 +1,8 @@
 import pathlib
 import pygame
 
-from ui import Entry, UIConfig
+from ui.entry import Entry
+from ui.config import UIConfig
 from window import Window
 from .game_state import GameState
 from tile import Tile
